@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🦞 龙虾"小钳"饲养日记 - AI自动化项目</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@500;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'paper': '#e5e0d8',
+                        'paper-light': '#f7f5f0',
+                        'ink': '#2c241b',
+                        'accent': '#c17c4a',
+                        'divider': '#dcd6ce',
+                        'accent-light': '#e8d4bc',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            line-height: 1.5;
+        }
+        .font-serif { font-family: 'Noto Serif SC', serif; }
+        .font-oswald { font-family: 'Oswald', sans-serif; }
+
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .lightbox.active { display: flex; }
+        .lightbox-content img, .lightbox-content video {
+            max-width: 90vw; max-height: 80vh;
+            display: block;
+        }
+        .lightbox-close {
+            position: absolute;
+            top: 20px; right: 30px;
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            line-height: 1;
+        }
+        .lightbox-caption {
+            color: white;
+            margin-top: 15px;
+            font-size: 1.1em;
+        }
+        .media-item {
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .media-item:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+        .flow-chart {
+            background: #e5e0d8;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            line-height: 1.8;
+            color: #2c241b;
+            border: 2px solid #dcd6ce;
+        }
+        .flow-chart .step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .flow-chart .arrow {
+            color: #c17c4a;
+            font-weight: bold;
+            padding-left: 30px;
+        }
+        .flow-chart .sub-step {
+            padding-left: 40px;
+            color: #636e72;
+        }
+        @media print {
+            body { background: white; }
+            .cover { page-break-inside: avoid; }
+            .card { page-break-inside: avoid; box-shadow: none; border: 1px solid #ddd; }
+        }
+    </style>
+</head>
+<body class="bg-paper min-h-screen">
+    <div class="max-w-[1080px] mx-auto px-4 py-6">
+
+        <!-- 封面 -->
+        <div class="bg-paper-light rounded-xl border border-divider overflow-hidden mb-5">
+            <div class="bg-gradient-to-br from-[#c17c4a] to-[#2c241b] px-6 py-12 text-center text-white relative" style="background: linear-gradient(135deg, #c17c4a 0%, #2c241b 100%);">
+                <div class="absolute top-4 right-4 text-8xl opacity-20">🦞</div>
+                <h1 class="font-serif text-4xl font-black leading-none mb-3" style="text-shadow: 2px 2px 4px rgba(0,0,0,0.2);">🦞 龙虾"小钳"饲养日记</h1>
+                <p class="font-sans text-sm opacity-90 italic">一位法务的AI驯养实录</p>
+                <div class="flex justify-center gap-4 mt-6 flex-wrap">
+                    <span class="bg-white/20 px-4 py-2 rounded-full text-sm font-medium">🦞 龙虾：小钳（MiniMax2.5 定制版）</span>
+                    <span class="bg-white/20 px-4 py-2 rounded-full text-sm font-medium">🏢 项目：AI法务自动化助手</span>
+                    <span class="bg-white/20 px-4 py-2 rounded-full text-sm font-medium">👤 驯养师：方方方</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 配置方案 -->
+        <div class="bg-paper-light rounded-xl border border-divider p-5 mb-5">
+            <div class="flex items-center gap-3 mb-4">
+                                <h2 class="font-serif text-xl font-bold text-ink">🏠 专属配置方案</h2>
+            </div>
+
+            <div class="bg-[#ece8e1] border-l-4 border-accent rounded-r-lg p-4 mb-5">
+                <p class="font-sans text-sm italic text-ink leading-relaxed">
+                    "每天被法规更新、邮件轰炸、合同审核搞得焦头烂额，不如养只AI龙虾来当我的'数字助理'。于是，'小钳'正式入驻我的数字工作台。"
+                </p>
+            </div>
+
+            <h3 class="font-sans text-sm font-bold text-ink mb-3 flex items-center gap-2">🛠️ 小钳的专属"水族箱"配置</h3>
+
+            <div class="overflow-x-auto mb-5">
+                <table class="w-full border-collapse">
+                    <thead>
+                        <tr class="bg-ink text-paper-light">
+                            <th class="px-3 py-2 text-left text-sm font-medium uppercase tracking-wider">配置模块</th>
+                            <th class="px-3 py-2 text-left text-sm font-medium uppercase tracking-wider">技术方案</th>
+                            <th class="px-3 py-2 text-left text-sm font-medium uppercase tracking-wider">设计思路</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-paper-light">
+                        <tr class="border-b border-divider">
+                            <td class="px-3 py-2"><span class="bg-purple-100 text-purple-800 text-sm px-2 py-0.5 rounded font-medium">核心大脑</span></td>
+                            <td class="px-3 py-2 text-sm text-ink">minimax2.5 + 自定义Prompt工程</td>
+                            <td class="px-3 py-2 text-sm text-ink opacity-70">长文本理解强，适合处理法律文档</td>
+                        </tr>
+                        <tr class="border-b border-divider">
+                            <td class="px-3 py-2"><span class="bg-blue-100 text-blue-800 text-sm px-2 py-0.5 rounded font-medium">信息触角</span></td>
+                            <td class="px-3 py-2 text-sm text-ink">Web搜索API + 法规数据库RSS</td>
+                            <td class="px-3 py-2 text-sm text-ink opacity-70">全网嗅探法规动态，不漏一条</td>
+                        </tr>
+                        <tr class="border-b border-divider">
+                            <td class="px-3 py-2"><span class="bg-blue-100 text-blue-800 text-sm px-2 py-0.5 rounded font-medium">邮件接口</span></td>
+                            <td class="px-3 py-2 text-sm text-ink">IMAP/SMTP + 邮件解析引擎</td>
+                            <td class="px-3 py-2 text-sm text-ink opacity-70">自动读取、分类、生成简报</td>
+                        </tr>
+                        <tr class="border-b border-divider">
+                            <td class="px-3 py-2"><span class="bg-green-100 text-green-800 text-sm px-2 py-0.5 rounded font-medium">日历管家</span></td>
+                            <td class="px-3 py-2 text-sm text-ink">日历API（Google/Outlook）</td>
+                            <td class="px-3 py-2 text-sm text-ink opacity-70">自动写入日程，提前提醒</td>
+                        </tr>
+                        <tr class="border-b border-divider">
+                            <td class="px-3 py-2"><span class="bg-yellow-100 text-yellow-800 text-sm px-2 py-0.5 rounded font-medium">文件监控</span></td>
+                            <td class="px-3 py-2 text-sm text-ink">文件夹监听服务</td>
+                            <td class="px-3 py-2 text-sm text-ink opacity-70">每小时巡检，触发合同审核</td>
+                        </tr>
+                        <tr class="border-b border-divider">
+                            <td class="px-3 py-2"><span class="bg-yellow-100 text-yellow-800 text-sm px-2 py-0.5 rounded font-medium">OCR识别</span></td>
+                            <td class="px-3 py-2 text-sm text-ink">文档扫描件文字提取引擎</td>
+                            <td class="px-3 py-2 text-sm text-ink opacity-70">把纸质合同变成结构化数据</td>
+                        </tr>
+                        <tr class="border-b border-divider">
+                            <td class="px-3 py-2"><span class="bg-red-100 text-red-800 text-sm px-2 py-0.5 rounded font-medium">提醒引擎</span></td>
+                            <td class="px-3 py-2 text-sm text-ink">定时任务调度 + 邮件通知</td>
+                            <td class="px-3 py-2 text-sm text-ink opacity-70">到期前30天、15天精准提醒</td>
+                        </tr>
+                        <tr>
+                            <td class="px-3 py-2"><span class="bg-purple-100 text-purple-800 text-sm px-2 py-0.5 rounded font-medium">数据仓库</span></td>
+                            <td class="px-3 py-2 text-sm text-ink">合同登记表（Excel/数据库）</td>
+                            <td class="px-3 py-2 text-sm text-ink opacity-70">统一管理合同生命周期</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="bg-blue-50 border-2 border-blue-300 rounded-xl p-4">
+                <p class="font-sans text-sm font-bold text-ink mb-2">🔑 配置亮点：</p>
+                <p class="font-sans text-sm text-ink leading-relaxed">• <strong>双轨并行</strong>：个人效率（每天早上3件事）+ 工作效率（每小时+定时任务）两条线独立运行</p>
+                <p class="font-sans text-sm text-ink leading-relaxed">• <strong>安全第一</strong>：合同文件全部脱敏后才放入监控文件夹，敏感信息不出本地</p>
+                <p class="font-sans text-sm text-ink leading-relaxed">• <strong>零打扰设计</strong>：所有任务在后台静默运行，只在有结果时推送</p>
+            </div>
+        </div>
+
+        <!-- 个人效率 -->
+        <div class="bg-paper-light rounded-xl border border-divider p-5 mb-5">
+            <div class="flex items-center gap-3 mb-4">
+                                <h2 class="font-serif text-xl font-bold text-ink">☀️ 每天早上三件事</h2>
+            </div>
+
+            <div class="bg-[#ece8e1] border-l-4 border-accent rounded-r-lg p-4 mb-5">
+                <p class="font-sans text-sm italic text-ink leading-relaxed">
+                    "小钳的第一个训练目标：让我每天早上到公司时，所有信息已经'摆好'在我面前，而不是我一个个去翻。"
+                </p>
+            </div>
+
+            <h3 class="font-sans text-sm font-bold text-ink mb-2 flex items-center gap-2">📰 第一件事：法规早报</h3>
+            <p class="font-sans text-sm text-ink mb-3"><strong>业务痛点：</strong>作为法务/合规人员，需要时刻关注法律法规更新。以前每天手动刷政府网站、行业媒体，耗时且容易遗漏。</p>
+
+            <div class="flow-chart">
+                <div class="step"><span>🕗</span> 每天早上 8:30 自动执行</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>🔍</span> 全网搜索"法律法规 更新 发布 近三天"</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>📡</span> 抓取国务院、市场监管总局、行业协会等权威来源</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>📋</span> 提取：法规名称、发布日期、生效日期、核心变化点</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>🎯</span> 按"与我司业务相关度"排序</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>📧</span> 生成简报发送至邮箱/企业微信</div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 mb-4">
+                <div class="bg-ink rounded-xl px-4 py-4 text-center">
+                    <p class="font-sans text-[10px] text-paper/60 uppercase tracking-wider">信息获取时间</p>
+                    <p class="font-oswald text-3xl font-bold text-accent mt-1">↓97%</p>
+                    <p class="font-sans text-sm text-paper-light mt-1">1.5h → 3min</p>
+                </div>
+            </div>
+
+            <div class="flex gap-4 mb-5">
+                <img src="D:/Claude code/法规监测1.png" alt="法规监测截图1" class="media-item w-[48%] rounded-lg">
+                <img src="D:/Claude code/法规监测2.png" alt="法规监测截图2" class="media-item w-[48%] rounded-lg">
+            </div>
+
+            <h3 class="font-sans text-sm font-bold text-ink mb-2 flex items-center gap-2">📧 第二件事：邮件简报</h3>
+            <p class="font-sans text-sm text-ink mb-3"><strong>业务痛点：</strong>每天几十封邮件，重要信息淹没在通知、广告、抄送中，经常漏看关键邮件。</p>
+
+            <div class="flow-chart">
+                <div class="step"><span>🕗</span> 每天早上 8:35 自动执行</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>📥</span> 读取邮箱中"未读邮件"</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>🏷️</span> 按发件人、主题、关键词分类：</div>
+                <div class="sub-step">🔴 紧急：来自老板/客户的邮件</div>
+                <div class="sub-step">🟡 重要：合同/审批/法务相关</div>
+                <div class="sub-step">🟢 普通：内部通知/会议邀请</div>
+                <div class="sub-step">⚪ 低优先级：订阅/广告</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>📝</span> 提取每封邮件核心内容摘要</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>📤</span> 生成"今日邮件简报"发送给我</div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 mb-4">
+                <div class="bg-ink rounded-xl px-4 py-4 text-center">
+                    <p class="font-sans text-[10px] text-paper/60 uppercase tracking-wider">邮件处理时间</p>
+                    <p class="font-oswald text-3xl font-bold text-accent mt-1">↓88%</p>
+                    <p class="font-sans text-sm text-paper-light mt-1">40min → 5min</p>
+                </div>
+            </div>
+
+            <div class="mb-5">
+                <img src="D:/Claude code/邮件1.png" alt="邮件简报截图" class="media-item w-full rounded-lg">
+            </div>
+
+            <h3 class="font-sans text-sm font-bold text-ink mb-2 flex items-center gap-2">📅 第三件事：日历管家</h3>
+            <p class="font-sans text-sm text-ink mb-3"><strong>业务痛点：</strong>会议邀请分散在各个邮件里，经常忘记添加到日历，导致时间冲突或错过会议。</p>
+
+            <div class="flow-chart">
+                <div class="step"><span>🕗</span> 每天早上 8:40 自动执行</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>🔍</span> 扫描邮件中的会议邀请（.ics附件或文字描述）</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>📋</span> 解析会议时间、地点、参会人、议程</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>📝</span> 自动写入我的日历</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>⏰</span> 设置提前提醒（会议前15分钟）</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>📤</span> 生成"今日日程概览"推送</div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 mb-4">
+                <div class="bg-ink rounded-xl px-4 py-4 text-center">
+                    <p class="font-sans text-[10px] text-paper/60 uppercase tracking-wider">会议遗漏率</p>
+                    <p class="font-oswald text-3xl font-bold text-accent mt-1">↓100%</p>
+                    <p class="font-sans text-sm text-paper-light mt-1">每月2-3次 → 0次</p>
+                </div>
+            </div>
+
+            <div>
+                <img src="D:/Claude code/日历1.png" alt="日历管家截图" class="media-item w-full rounded-lg">
+            </div>
+        </div>
+
+        <!-- 工作效率 -->
+        <div class="bg-paper-light rounded-xl border border-divider p-5 mb-5">
+            <div class="flex items-center gap-3 mb-4">
+                                <h2 class="font-serif text-xl font-bold text-ink">📄 合同管理</h2>
+            </div>
+
+            <div class="bg-[#ece8e1] border-l-4 border-accent rounded-r-lg p-4 mb-5">
+                <p class="font-sans text-sm italic text-ink leading-relaxed">
+                    "个人效率搞定后，我开始训练小钳处理更复杂的业务工作。合同管理是法务工作的'大头'，我决定让小钳承包合同的全生命周期管理。"
+                </p>
+            </div>
+
+            <h3 class="font-sans text-sm font-bold text-ink mb-2 flex items-center gap-2">🔍 功能一：合同自动审核</h3>
+            <p class="font-sans text-sm text-ink mb-3"><strong>业务痛点：</strong>合同审核是高频重复工作，很多基础审查点（签字盖章完整性、金额大小写一致性、付款条款合理性）每次都要人工核对，耗时且容易漏检。</p>
+
+            <div class="flow-chart">
+                <div class="step"><span>📄</span> Step 1  读取合同内容</div>
+                <div class="sub-step" style="padding-left:40px; color:#636e72;">支持 .docx 和 .pdf 格式，自动识别合同条款</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>🔍</span> Step 2  检查错别字</div>
+                <div class="sub-step" style="padding-left:40px; color:#636e72;">逐字校对，智能检测拼写错误与标点问题</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>✅</span> Step 3  审查必要条款</div>
+                <div class="sub-step" style="padding-left:40px; color:#636e72;">对照合同必要条款文档，缺失处用修订模式补充</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>⚖️</span> Step 4  合法合规审查</div>
+                <div class="sub-step" style="padding-left:40px; color:#636e72;">法条检索 · 案例检索 · 辅助法律检索 · 法规有效性检查</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>🛡️</span> Step 5  风险评估与价值判断</div>
+                <div class="sub-step" style="padding-left:40px; color:#636e72;">标注风险等级 · 隐患拆解 · 提供修订依据</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>🔄</span> Step 6  逻辑检查</div>
+                <div class="sub-step" style="padding-left:40px; color:#636e72;">前后条款一致性检查，发现逻辑矛盾与冲突</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>📝</span> Step 7  输出审核报告</div>
+                <div class="sub-step" style="padding-left:40px; color:#636e72;">生成 .txt 审核报告，保存至原文件同文件夹</div>
+            </div>
+
+            <div class="bg-blue-50 border-2 border-blue-300 rounded-xl p-4 mb-4">
+                <p class="font-sans text-sm font-bold text-ink mb-2">💡 实操亮点：</p>
+                <p class="font-sans text-sm text-ink leading-relaxed">• <strong>分层审核</strong>：机器做"基础筛查"，人工做"复杂判断"，各展所长</p>
+                <p class="font-sans text-sm text-ink leading-relaxed">• <strong>标准化输出</strong>：每次审核报告格式统一，方便归档和追溯</p>
+                <p class="font-sans text-sm text-ink leading-relaxed">• <strong>脱敏安全</strong>：所有合同都是脱敏版，敏感信息已替换为代号</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 mb-4">
+                <div class="bg-ink rounded-xl px-4 py-4 text-center">
+                    <p class="font-sans text-[10px] text-paper/60 uppercase tracking-wider">初审效率</p>
+                    <p class="font-oswald text-3xl font-bold text-accent mt-1">↑50%</p>
+                    <p class="font-sans text-sm text-paper-light mt-1">30min → 20min</p>
+                </div>
+            </div>
+
+            <div class="mb-5">
+                <video src="D:/Claude code/合同审核.mp4" alt="合同自动审核演示" class="media-item w-full rounded-lg" controls></video>
+            </div>
+
+            <h3 class="font-sans text-sm font-bold text-ink mb-2 flex items-center gap-2">⏰ 功能二：合同到期提醒</h3>
+            <p class="font-sans text-sm text-ink mb-3"><strong>业务痛点：</strong>合同到期续签是"大事"，但靠人工记忆或Excel筛选，经常漏掉，导致合同过期后业务中断。</p>
+
+            <div class="flow-chart">
+                <div class="step"><span>📊</span> 读取合同登记表中的"到期日期"</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>🔍</span> 每日扫描：哪些合同将在30天内到期？</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>📧</span> 分层提醒：</div>
+                <div class="sub-step">📅 T-30天：发送预警邮件给经办人</div>
+                <div class="sub-step">🚨 T-15天：发送催促邮件给经办人+抄送主管</div>
+                <div class="sub-step">🔴 T-7天：发送强提醒邮件</div>
+                <div class="arrow">↓</div>
+                <div class="step"><span>🔗</span> 所有提醒附带合同详情链接，一键查看</div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3">
+                <div class="bg-ink rounded-xl px-4 py-4 text-center">
+                    <p class="font-sans text-[10px] text-paper/60 uppercase tracking-wider">到期遗漏率</p>
+                    <p class="font-oswald text-3xl font-bold text-accent mt-1">↓100%</p>
+                    <p class="font-sans text-sm text-paper-light mt-1">每季度1-2起 → 0起</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 踩坑实录 -->
+        <div class="bg-paper-light rounded-xl border border-divider p-5 mb-5">
+            <div class="flex items-center gap-3 mb-4">
+                                <h2 class="font-serif text-xl font-bold text-ink">🕳️ 血泪教训与解决办法</h2>
+            </div>
+
+            <div class="bg-[#ece8e1] border-l-4 border-accent rounded-r-lg p-4 mb-5">
+                <p class="font-sans text-sm italic text-ink leading-relaxed">
+                    "小钳不是天生就会干活的，训练过程中我踩了不少坑。记录一下，给后来者避坑。"
+                </p>
+            </div>
+
+            <div class="space-y-4">
+                <!-- 坑一 -->
+                <div class="bg-ink rounded-xl p-4">
+                    <p class="font-sans text-sm font-bold text-accent mb-2 flex items-center gap-2">🕳️ 坑一：法规搜索"大海捞针"</p>
+                    <p class="font-sans text-sm text-paper-light mb-2"><strong>问题：</strong>小钳抓取法规范围比较窄，法律法规的更新频次没有那么高，经常反馈无更新。</p>
+                    <p class="font-sans text-sm text-paper-light"><strong>根因：</strong>仅依赖法律法规关键词，缺乏对我司业务相关领域政策的覆盖。</p>
+                </div>
+
+                <div class="bg-accent/20 border-l-4 border-accent rounded-r-xl p-4">
+                    <p class="font-sans text-sm font-bold text-ink mb-2 flex items-center gap-2">✅ 解决办法</p>
+                    <p class="font-sans text-sm text-ink">• <strong>扩展信息来源</strong>：在法律法规之外，增加我司业务相关领域政策、行业标准、地方规定等来源</p>
+                    <p class="font-sans text-sm text-ink">• <strong>建立"政策雷达"</strong>：梳理我司涉及的主要业务领域，为每个领域配置专属政策监测关键词</p>
+                    <p class="font-sans text-sm text-ink">• <strong>分层推送机制</strong>：法规"无更新"时自动切换为"政策动态"推送，确保每日都有有效信息</p>
+                    <p class="font-sans text-sm text-ink mt-2"><strong>效果：</strong>信息覆盖率从 60% → 95%，每日有效推送从"偶尔" → "稳定输出"</p>
+                </div>
+
+                <!-- 坑二 -->
+                <div class="bg-ink rounded-xl p-4">
+                    <p class="font-sans text-sm font-bold text-accent mb-2 flex items-center gap-2">🕳️ 坑二：邮件简报"断章取义"</p>
+                    <p class="font-sans text-sm text-paper-light mb-2"><strong>问题：</strong>小钳生成的邮件摘要偶尔"误解"邮件意图。比如"请确认合同金额是否正确"被摘要成"合同金额已确认"。</p>
+                    <p class="font-sans text-sm text-paper-light"><strong>根因：</strong>反问句、祈使句容易被误读；缺乏邮件链上下文。</p>
+                </div>
+
+                <div class="bg-accent/20 border-l-4 border-accent rounded-r-xl p-4">
+                    <p class="font-sans text-sm font-bold text-ink mb-2 flex items-center gap-2">✅ 解决办法</p>
+                    <p class="font-sans text-sm text-ink">• <strong>摘要规则优化</strong>：对"请确认/请核实/请审批"类邮件，强制标注"【待处理】"</p>
+                    <p class="font-sans text-sm text-ink">• <strong>引入邮件链上下文</strong>：读取原邮件主题和内容，标注"这是对XX邮件的回复"</p>
+                    <p class="font-sans text-sm text-ink">• <strong>人工反馈闭环</strong>：简报底部可点"摘要准确/摘要有误"，错误摘要被记录用于优化</p>
+                    <p class="font-sans text-sm text-ink mt-2"><strong>效果：</strong>摘要准确率从 75% → 92%</p>
+                </div>
+
+                <!-- 坑三 -->
+                <div class="bg-ink rounded-xl p-4">
+                    <p class="font-sans text-sm font-bold text-accent mb-2 flex items-center gap-2">🕳️ 坑三：合同审核"过度自信"</p>
+                    <p class="font-sans text-sm text-paper-light mb-2"><strong>问题：</strong>小钳初期对合同风险的判断过于激进，把很多正常条款也标成"高风险"，导致大量时间复核误报。</p>
+                    <p class="font-sans text-sm text-paper-light"><strong>根因：</strong>风险判断标准过于严格，缺乏"行业惯例"的理解；不同业务线风险容忍度不同。</p>
+                </div>
+
+                <div class="bg-accent/20 border-l-4 border-accent rounded-r-xl p-4">
+                    <p class="font-sans text-sm font-bold text-ink mb-2 flex items-center gap-2">✅ 解决办法</p>
+                    <p class="font-sans text-sm text-ink">• <strong>建立"风险分级词典"</strong>：将常见条款按风险等级分类（低风险/中风险/高风险）</p>
+                    <p class="font-sans text-sm text-ink">• <strong>业务线差异化配置</strong>：采购合同 vs 销售合同 vs 劳动合同，分别设置不同审核重点和阈值</p>
+                    <p class="font-sans text-sm text-ink">• <strong>持续校准</strong>：每周复盘审核结果，对误判条款进行标注，定期更新风险分级词典</p>
+                    <p class="font-sans text-sm text-ink mt-2"><strong>效果：</strong>误报率从 40% → 12%，审核效率显著提升</p>
+                </div>
+
+                <!-- 坑四 -->
+                <div class="bg-ink rounded-xl p-4">
+                    <p class="font-sans text-sm font-bold text-accent mb-2 flex items-center gap-2">🕳️ 坑四：定时任务"撞车"和"失联"</p>
+                    <p class="font-sans text-sm text-paper-light mb-2"><strong>问题：</strong>多个定时任务偶尔"撞车"（同时运行导致资源争抢），或任务"失联"（报错后没有通知）。</p>
+                    <p class="font-sans text-sm text-paper-light"><strong>根因：</strong>任务调度缺乏优先级和冲突处理；错误监控和告警机制不完善。</p>
+                </div>
+
+                <div class="bg-accent/20 border-l-4 border-accent rounded-r-xl p-4">
+                    <p class="font-sans text-sm font-bold text-ink mb-2 flex items-center gap-2">✅ 解决办法</p>
+                    <p class="font-sans text-sm text-ink">• <strong>任务调度优化</strong>：设置优先级（合同审核 > 到期提醒 > 统计报告），冲突时低优先级自动延后</p>
+                    <p class="font-sans text-sm text-ink">• <strong>错误监控告警</strong>：每个任务设置"心跳检测"，超时或报错立即发送告警邮件</p>
+                    <p class="font-sans text-sm text-ink">• <strong>任务日志可视化</strong>：建立执行看板，查看今天哪些任务成功、失败、耗时多久</p>
+                    <p class="font-sans text-sm text-ink mt-2"><strong>效果：</strong>任务成功率从 85% → 99%，问题响应时间从"几小时后" → "立即告警"</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 感悟总结 -->
+        <div class="bg-paper-light rounded-xl border border-divider p-5 mb-5">
+            <div class="flex items-center gap-3 mb-4">
+                                <h2 class="font-serif text-xl font-bold text-ink">💡 养虾感悟</h2>
+            </div>
+
+            <div class="bg-[#ece8e1] border-l-4 border-accent rounded-r-lg p-4 mb-5">
+                <p class="font-sans text-sm italic text-ink leading-relaxed">
+                    "小钳从一个'只会搜索的笨龙虾'，变成了我离不开的'数字同事'。这段驯养经历，让我对AI自动化有了切身的体会。"
+                </p>
+            </div>
+
+            <div class="space-y-4">
+                <div class="bg-accent/20 border-l-4 border-accent rounded-r-xl p-4">
+                    <p class="font-sans text-sm font-bold text-ink mb-2">💡 感悟一：AI不是"万能钳"，是"专业钳"</p>
+                    <p class="font-sans text-sm text-ink leading-relaxed">AI最擅长的是<strong>"规则明确、重复高频、数据结构化"</strong>的任务，而不是"需要创造性判断、复杂权衡、人际沟通"的工作。</p>
+                    <p class="font-sans text-sm text-ink leading-relaxed mt-2">我的6个功能中，法规搜索、邮件简报、到期提醒这类"信息处理+定时执行"的任务效果最好；而合同审核中的"法律风险判断"部分，AI只能做辅助筛查，最终决策仍需人工。</p>
+                    <p class="font-sans text-sm text-ink leading-relaxed mt-2"><strong>找准AI的"能力边界"，比盲目追求"全自动化"更重要。</strong></p>
+                </div>
+
+                <div class="bg-accent/20 border-l-4 border-accent rounded-r-xl p-4">
+                    <p class="font-sans text-sm font-bold text-ink mb-2">💡 感悟二："喂养"质量决定"产出"质量</p>
+                    <p class="font-sans text-sm text-ink leading-relaxed">小钳的表现很大程度上取决于我给它"喂"什么：</p>
+                    <p class="font-sans text-sm text-ink leading-relaxed">• 搜索关键词粗糙 → 法规推送就全是噪音</p>
+                    <p class="font-sans text-sm text-ink leading-relaxed">• 输入数据质量差 → 输出结果就错漏百出</p>
+                    <p class="font-sans text-sm text-ink leading-relaxed">• 风险分级词典不更新 → 审核报告就误报连连</p>
+                    <p class="font-sans text-sm text-ink leading-relaxed mt-2"><strong>AI自动化不是"搭好就不管"，而是需要持续调优的系统工程。</strong>我每周花1-2小时复盘输出、调整规则、补充知识，这比最初的搭建工作更重要。</p>
+                </div>
+
+                <div class="bg-accent/20 border-l-4 border-accent rounded-r-xl p-4">
+                    <p class="font-sans text-sm font-bold text-ink mb-2">💡 感悟三：安全底线不能妥协</p>
+                    <p class="font-sans text-sm text-ink leading-relaxed">在合同管理中，我始终坚持两条红线：</p>
+                    <p class="font-sans text-sm text-ink leading-relaxed">1. <strong>脱敏原则</strong>：放入AI处理的所有合同文件都是脱敏版，敏感信息不出本地</p>
+                    <p class="font-sans text-sm text-ink leading-relaxed">2. <strong>人工终审</strong>：AI的审核结果只做参考，最终决策权在我</p>
+                    <p class="font-sans text-sm text-ink leading-relaxed mt-2">这两条不是"保守"，而是<strong>对业务负责、对风险敬畏</strong>。AI可以提效，但不能替人担责。</p>
+                </div>
+
+                <div class="bg-accent/20 border-l-4 border-accent rounded-r-xl p-4">
+                    <p class="font-sans text-sm font-bold text-ink mb-2">💡 感悟四：从"工具使用者"到"流程设计者"</p>
+                    <p class="font-sans text-sm text-ink leading-relaxed">养小钳的过程中，我最大的收获不是"会用AI"，而是<strong>学会了用"自动化思维"重新审视自己的工作流程</strong>：</p>
+                    <p class="font-sans text-sm text-ink leading-relaxed">• 哪些步骤是重复性的？→ 交给AI</p>
+                    <p class="font-sans text-sm text-ink leading-relaxed">• 哪些信息是结构化的？→ 建立模板</p>
+                    <p class="font-sans text-sm text-ink leading-relaxed">• 哪些判断是规则化的？→ 写成规则</p>
+                    <p class="font-sans text-sm text-ink leading-relaxed">• 哪些环节容易遗漏？→ 设置提醒</p>
+                    <p class="font-sans text-sm text-ink leading-relaxed mt-2">这种思维方式，让我在日常工作中也能发现更多"可以自动化"的机会。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 寄语 -->
+        <div class="bg-paper-light rounded-xl border border-divider p-5 mb-5">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-accent text-paper-light px-3 py-1 rounded-full text-sm font-bold">📝 饲养师寄语</span>
+                <h2 class="font-serif text-xl font-bold text-ink">🦞 最后的驯养心得</h2>
+            </div>
+
+            <div class="bg-[#ece8e1] border-l-4 border-accent rounded-r-lg p-4 mb-4" style="font-size: 1.1em; line-height: 1.8;">
+                <p class="font-sans text-sm text-ink leading-relaxed">
+                    "养AI龙虾，不是为了让机器取代人，而是为了<strong>让人从重复劳动中解放出来，去做更有价值的事</strong>。
+                    <br><br>
+                    现在，我每天早上的第一件事，是喝着咖啡阅读小钳整理好的法规简报和邮件摘要，而不是手忙脚乱地打开十几个网页。合同审核时，我不再是逐字逐句核对格式，而是集中精力做法律判断和风险权衡。
+                    <br><br>
+                    小钳不会取代法务的价值，但它让我成为了一个<strong>更高效的法务</strong>。"
+                </p>
+            </div>
+
+            <div class="bg-blue-50 border-2 border-blue-300 rounded-xl p-4">
+                <p class="font-sans text-sm font-bold text-ink mb-3">🎯 参赛信息</p>
+                <p class="font-sans text-sm text-ink leading-relaxed">• 🦞 龙虾名称：小钳（MiniMax2.5 定制版）</p>
+                <p class="font-sans text-sm text-ink leading-relaxed">• 🏢 所属项目：AI法务自动化助手</p>
+                <p class="font-sans text-sm text-ink leading-relaxed">• 👤 驯养师：方方方</p>
+                <p class="font-sans text-sm text-ink leading-relaxed">• 📅 驯养周期：8周</p>
+                <p class="font-sans text-sm text-ink leading-relaxed">• 🎯 核心能力：个人效率（法规早报+邮件简报+日历管家）+ 工作效率（合同审核+到期提醒）</p>
+            </div>
+        </div>
+
+        <!-- 底部 -->
+        <footer class="text-center py-6 border-t-2 border-ink">
+            <p class="font-serif text-lg text-ink">🦞 龙虾"小钳"饲养日记 | AI自动化项目比赛作品</p>
+            <p class="font-sans text-sm text-ink/60 mt-2">用HTML精心排版，适合比赛展示与网页演示</p>
+        </footer>
+    </div>
+
+    <!-- 灯箱 -->
+    <div class="lightbox" id="lightbox">
+        <button class="lightbox-close" id="lightbox-close">&times;</button>
+        <div class="lightbox-content" id="lightbox-content"></div>
+        <div class="lightbox-caption" id="lightbox-caption"></div>
+    </div>
+
+    <script>
+    const lightbox = document.getElementById('lightbox');
+    const lightboxContent = document.getElementById('lightbox-content');
+    const lightboxCaption = document.getElementById('lightbox-caption');
+    const lightboxClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('img, video').forEach(function(media) {
+        if (!media.closest('.lightbox')) {
+            media.classList.add('media-item');
+            media.addEventListener('click', function() {
+                openLightbox(media);
+            });
+        }
+    });
+
+    function openLightbox(media) {
+        lightboxContent.innerHTML = '';
+        if (media.tagName === 'IMG') {
+            const img = document.createElement('img');
+            img.src = media.src;
+            img.alt = media.alt || '';
+            lightboxContent.appendChild(img);
+            lightboxCaption.textContent = media.alt || '图片';
+        } else if (media.tagName === 'VIDEO') {
+            const video = document.createElement('video');
+            video.src = media.src;
+            video.controls = true;
+            video.autoplay = true;
+            lightboxContent.appendChild(video);
+            lightboxCaption.textContent = media.alt || '视频';
+        }
+        lightbox.classList.add('active');
+    }
+
+    function closeLightbox() {
+        lightbox.classList.remove('active');
+        lightboxContent.innerHTML = '';
+        lightboxCaption.textContent = '';
+    }
+
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', function(e) {
+        if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeLightbox();
+    });
+    </script>
+</body>
+</html>
